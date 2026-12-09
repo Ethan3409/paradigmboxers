@@ -102,3 +102,35 @@ var FORM_EMAIL = "crystal@paradigmboxers.com";
     });
   }
 })();
+
+/* ---------- polish: scroll shadow, reveal-on-scroll, back-to-top ---------- */
+(function () {
+  var nav = document.querySelector(".site-nav");
+  var top = document.createElement("button");
+  top.className = "to-top"; top.type = "button"; top.setAttribute("aria-label", "Back to top"); top.innerHTML = "&uarr;";
+  document.body.appendChild(top);
+  top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  function onScroll() {
+    var y = window.pageYOffset;
+    if (nav) nav.classList.toggle("scrolled", y > 10);
+    top.classList.toggle("show", y > 700);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("js");
+  var sel = ".sec h1, .sec h2, .sec .lead, .dog-card, .pup-card, .info-card, .step, .card-outline, .health-card, .split > div, .spec, .pledge-list li, .gallery a, .poster-img, .cols-3 > div";
+  var els = Array.prototype.slice.call(document.querySelectorAll(sel));
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+  els.forEach(function (el, i) {
+    el.classList.add("reveal");
+    var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+    if (sibs % 4 > 0) el.classList.add("d" + Math.min(3, sibs % 4));
+    io.observe(el);
+  });
+  // never leave content hidden if something goes wrong
+  setTimeout(function () { els.forEach(function (el) { el.classList.add("in"); }); }, 6000);
+})();
